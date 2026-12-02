@@ -9,9 +9,6 @@ services:
     container_name: iot-sct013
     restart: unless-stopped
     logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      driver: journald
     privileged: true
     hostname: ${HOSTNAME:-unknown_hostname}

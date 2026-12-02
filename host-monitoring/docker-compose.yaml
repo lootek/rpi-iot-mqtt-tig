@@ -25,10 +25,7 @@ services:
     hostname: ${HOSTNAME:-unknown_hostname}
     restart: unless-stopped
     logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      driver: journald
     env_file:
       - ../env/telegraf
     # networks:

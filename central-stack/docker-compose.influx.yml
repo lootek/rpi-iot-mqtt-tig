@@ -6,10 +6,7 @@ services:
     container_name: influxdb
     restart: unless-stopped
     logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      driver: journald
     ports:
      - "8083:8083"
      - "8086:8086"

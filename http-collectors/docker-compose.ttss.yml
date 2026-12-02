@@ -13,10 +13,7 @@ services:
     container_name: ttss-collector
     restart: unless-stopped
     logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      driver: journald
     ports:
       - "8090:8090"
     environment:

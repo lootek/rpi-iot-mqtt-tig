@@ -12,10 +12,7 @@ services:
     container_name: aqicn-ui
     restart: unless-stopped
     logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      driver: journald
     ports:
       - "8080:8080"
     volumes:

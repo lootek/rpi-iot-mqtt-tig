@@ -13,10 +13,7 @@ services:
      - ../env/grafana.secret
     restart: unless-stopped
     logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      driver: journald
     ports:
      - "3000:3000"
     volumes:
