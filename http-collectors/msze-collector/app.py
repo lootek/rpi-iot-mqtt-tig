@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import sys
 import threading
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -144,7 +145,14 @@ def start_scheduler(env=os.environ) -> threading.Thread | None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    # docker's journald driver files stdout as info and stderr as err, so keep
+    # INFO/DEBUG on stdout and only WARNING+ on stderr.
+    out = logging.StreamHandler(sys.stdout)
+    out.addFilter(lambda record: record.levelno < logging.WARNING)
+    err = logging.StreamHandler(sys.stderr)
+    err.setLevel(logging.WARNING)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s",
+                        handlers=[out, err])
     port = int(os.environ.get("PORT", "8091"))
     data_dir = os.environ.get("DATA_DIR", "/data")
     churches_path = os.environ.get("CHURCHES") or os.path.join(
