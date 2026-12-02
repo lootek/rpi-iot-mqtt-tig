@@ -10,7 +10,9 @@ from influxdb import InfluxDBClient
 
 from aqicn_state import AqicnState
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logging.basicConfig(
+    level=os.environ.get("LOG_LEVEL", "WARNING").upper(),
+    format="%(asctime)s %(levelname)s %(message)s")
 
 influx_client_mqtt = InfluxDBClient("192.168.10.18", 8086, database="mqtt")
 

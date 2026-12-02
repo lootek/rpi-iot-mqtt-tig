@@ -7,6 +7,9 @@ services:
     restart: unless-stopped
     logging:
       driver: journald
+    environment:
+      - INFLUXDB_HTTP_LOG_ENABLED=false
+      - INFLUXDB_LOGGING_LEVEL=warn
     ports:
      - "8083:8083"
      - "8086:8086"
