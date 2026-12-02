@@ -10,6 +10,11 @@ services:
       context: .
     container_name: mqtt-to-influxdb
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     # Shared with aqicn-ui: we publish status.json here, it publishes pause.json.
     volumes:
       - ../volumes/aqicn:/state
@@ -23,6 +28,11 @@ services:
     #image: rinopauletto/mosquitto-logrotate:2.0.19
     container_name: mosquitto
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
      - "9001:9001"
      - "1883:1883"

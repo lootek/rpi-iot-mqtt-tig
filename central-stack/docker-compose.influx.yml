@@ -5,6 +5,11 @@ services:
     image: influxdb:1.8
     container_name: influxdb
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
      - "8083:8083"
      - "8086:8086"
