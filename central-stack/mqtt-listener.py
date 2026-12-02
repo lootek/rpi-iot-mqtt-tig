@@ -2,6 +2,7 @@ import datetime
 import logging
 import os
 import re
+import sys
 import time
 
 import paho.mqtt.client as mqtt
@@ -10,9 +11,16 @@ from influxdb import InfluxDBClient
 
 from aqicn_state import AqicnState
 
+# docker's journald driver files stdout as info and stderr as err, so keep
+# INFO/DEBUG on stdout and only WARNING+ on stderr.
+_out = logging.StreamHandler(sys.stdout)
+_out.addFilter(lambda record: record.levelno < logging.WARNING)
+_err = logging.StreamHandler(sys.stderr)
+_err.setLevel(logging.WARNING)
 logging.basicConfig(
-    level=os.environ.get("LOG_LEVEL", "WARNING").upper(),
-    format="%(asctime)s %(levelname)s %(message)s")
+    level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[_out, _err])
 
 influx_client_mqtt = InfluxDBClient("192.168.10.18", 8086, database="mqtt")
 
@@ -96,7 +104,7 @@ def push_to_aqicn(measurement_key, value):
     readings = []
     for _, aqicn_key in AQICN_MEASUREMENTS_KEYS_MAP.items():
         if not aqicn_key in AQICN_LAST_MEASUREMENT:
-            logging.info("Not enough data to push to AQICN, skipping for now...")
+            logging.debug("Not enough data to push to AQICN, skipping for now...")
             return
 
         readings.append(
@@ -117,7 +125,7 @@ def push_to_aqicn(measurement_key, value):
     try:
         last_upload = AQICN_LAST_MEASUREMENT.get("last_upload", 0)
         if now - last_upload < AQICN_MIN_UPLOAD_INTERVAL:
-            logging.info("Not enough time has passed since last upload, skipping")
+            logging.debug("Not enough time has passed since last upload, skipping")
             return
 
         logging.info("Pushing to AQICN: %s", readings)
@@ -143,7 +151,7 @@ def save_msg(msg):
         else str(payload_raw)
     )
     if payload_text.lower() == "nan":
-        logging.info("Skipping invalid measurement %s at %s", payload_text, msg.topic)
+        logging.debug("Skipping invalid measurement %s at %s", payload_text, msg.topic)
         return
 
     current_time = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -152,7 +160,7 @@ def save_msg(msg):
     try:
         value = float(payload_text)
     except ValueError:
-        logging.info("Couldn't convert %s to float at %s", payload_text, msg.topic)
+        logging.debug("Couldn't convert %s to float at %s", payload_text, msg.topic)
 
     sensor_data = extract_sensor_data(msg.topic)
     if not sensor_data:
@@ -195,7 +203,7 @@ def save_msg(msg):
     ]
 
     try:
-        logging.info("Writing points to InfluxDB: %s", json_body)
+        logging.debug("Writing points to InfluxDB: %s", json_body)
         influx_client_mqtt.write_points(json_body)
     except Exception as error:
         logging.error(
